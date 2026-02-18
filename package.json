@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc -b && vite build",
+    "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -13,9 +13,7 @@
     "vue-router": "^4.5.1"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.1.12",
     "@vitejs/plugin-vue": "^5.1.4",
-    "tailwindcss": "^4.1.12",
     "typescript": "^5.6.3",
     "vite": "^6.3.5",
     "vue-tsc": "^2.1.10"

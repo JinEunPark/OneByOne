@@ -1,22 +1,19 @@
 <template>
-  <div class="bg-card border border-border rounded-xl p-6">
-    <div class="flex items-start gap-4">
-      <div class="w-16 h-16 rounded-full bg-muted overflow-hidden flex-shrink-0">
-        <img v-if="designer.avatar" :src="designer.avatar" :alt="designer.name" class="w-full h-full object-cover" />
-        <div v-else class="w-full h-full flex items-center justify-center text-2xl text-muted-foreground">{{ designer.name.charAt(0) }}</div>
+  <article class="designer-card">
+    <div class="designer-card__head">
+      <div class="avatar">
+        <img v-if="designer.avatar" :src="designer.avatar" :alt="designer.name" />
+        <span v-else>{{ designer.name.charAt(0) }}</span>
       </div>
-
-      <div class="flex-1 min-w-0">
-        <h3 class="font-medium text-foreground mb-1">{{ designer.name }}</h3>
-        <p v-if="designer.school" class="text-sm text-muted-foreground mb-2">{{ designer.school }}</p>
-        <p v-if="designer.bio" class="text-sm text-foreground/80 line-clamp-2">{{ designer.bio }}</p>
+      <div>
+        <h3>{{ designer.name }}</h3>
+        <p v-if="designer.school">{{ designer.school }}</p>
+        <small v-if="designer.bio">{{ designer.bio }}</small>
       </div>
     </div>
 
-    <RouterLink :to="`/designer/${designer.id}`" class="mt-4 w-full inline-block text-center px-4 py-2 text-sm border border-border rounded-lg hover:bg-secondary">
-      View Profile
-    </RouterLink>
-  </div>
+    <RouterLink :to="`/designer/${designer.id}`" class="profile-link">View Profile</RouterLink>
+  </article>
 </template>
 
 <script setup lang="ts">
@@ -24,3 +21,63 @@ import type { Designer } from '@/types/models';
 
 defineProps<{ designer: Designer }>();
 </script>
+
+<style scoped>
+.designer-card {
+  --designer-gap: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  padding: 18px;
+  display: grid;
+  gap: var(--designer-gap);
+}
+
+.designer-card__head {
+  display: flex;
+  gap: 12px;
+}
+
+.avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  flex: 0 0 auto;
+  background: var(--color-surface-soft);
+  display: grid;
+  place-items: center;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+h3 {
+  margin: 0;
+}
+
+p,
+small {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+}
+
+small {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.profile-link {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  text-align: center;
+  font-size: 14px;
+}
+</style>

@@ -1,96 +1,91 @@
 <template>
-  <div v-if="open" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-card rounded-xl max-w-2xl w-full my-8 shadow-xl">
+  <div v-if="isOpen" class="overlay">
+    <div class="modal">
       <template v-if="!submitted">
-        <div class="sticky top-0 bg-card border-b border-border px-6 py-4 flex items-center justify-between">
-          <h2 class="text-xl font-medium">Send Collaboration Brief</h2>
-          <button class="p-2 hover:bg-secondary rounded-lg" @click="emit('close')">✕</button>
-        </div>
+        <header class="modal__header">
+          <h2>Send Collaboration Brief</h2>
+          <button type="button" class="ghost" @click="$emit('close')"><XIcon /></button>
+        </header>
 
-        <div class="px-6 py-4 bg-muted/30 border-b border-border">
-          <div class="flex items-center gap-4">
-            <img :src="design.images[0]" :alt="design.title" class="w-16 h-20 object-cover rounded-lg" />
-            <div>
-              <h3 class="font-medium">{{ design.title }}</h3>
-              <p class="text-sm text-muted-foreground">To: {{ designer.name }}</p>
-            </div>
+        <section class="target">
+          <img :src="design.images[0]" :alt="design.title" />
+          <div>
+            <h3>{{ design.title }}</h3>
+            <p>To: {{ designer.name }}</p>
           </div>
-        </div>
+        </section>
 
-        <form class="p-6 space-y-6" @submit.prevent="submit">
-          <div class="space-y-2">
-            <label class="block text-sm font-medium">Deliverable Type *</label>
-            <select v-model="form.deliverableType" required class="w-full px-4 py-3 border border-border rounded-lg bg-input-background">
+        <form class="form" @submit.prevent="handleSubmit">
+          <label>
+            <span>Deliverable Type *</span>
+            <select v-model="formData.deliverableType" required>
               <option value="">Select deliverable type</option>
               <option v-for="type in deliverableTypes" :key="type" :value="type">{{ type }}</option>
             </select>
-          </div>
+          </label>
 
-          <div class="space-y-2">
-            <label class="block text-sm font-medium">Timeline *</label>
-            <input v-model="form.timeline" type="date" :disabled="form.timelineUndecided" class="w-full px-4 py-3 border border-border rounded-lg bg-input-background" />
-            <label class="flex items-center gap-2">
-              <input v-model="form.timelineUndecided" type="checkbox" class="w-4 h-4" />
-              <span class="text-sm text-muted-foreground">Undecided</span>
-            </label>
-          </div>
+          <label>
+            <span>Timeline *</span>
+            <input v-model="formData.timeline" type="date" :disabled="formData.timelineUndecided" />
+          </label>
 
-          <div class="space-y-2">
-            <label class="block text-sm font-medium">Reference Link *</label>
-            <input v-model="form.referenceLink" type="url" required placeholder="https://..." class="w-full px-4 py-3 border border-border rounded-lg bg-input-background" />
-          </div>
+          <label class="check-line">
+            <input v-model="formData.timelineUndecided" type="checkbox" @change="formData.timeline = ''" />
+            <span>Undecided</span>
+          </label>
 
-          <div class="space-y-2">
-            <label class="block text-sm font-medium">Brief Description</label>
-            <textarea v-model="form.description" rows="4" class="w-full px-4 py-3 border border-border rounded-lg bg-input-background resize-none" />
-          </div>
+          <label>
+            <span>Reference Link *</span>
+            <input v-model="formData.referenceLink" type="url" required placeholder="https://..." />
+          </label>
 
-          <div class="space-y-2">
-            <label class="block text-sm font-medium">Company One-liner</label>
-            <input v-model="form.companyOneLiner" type="text" class="w-full px-4 py-3 border border-border rounded-lg bg-input-background" />
-          </div>
+          <label>
+            <span>Brief Description</span>
+            <textarea v-model="formData.description" rows="3" />
+          </label>
 
-          <div class="space-y-2">
-            <label class="block text-sm font-medium">Contact Email *</label>
-            <input v-model="form.contactEmail" type="email" required class="w-full px-4 py-3 border border-border rounded-lg bg-input-background" />
-          </div>
+          <label>
+            <span>Company One-liner</span>
+            <input v-model="formData.companyOneLiner" />
+          </label>
 
-          <div class="flex gap-3 pt-4">
-            <button type="button" class="flex-1 px-6 py-3 border border-border rounded-lg" @click="emit('close')">Cancel</button>
-            <button type="submit" class="flex-1 px-6 py-3 bg-accent text-accent-foreground rounded-lg">Send Brief</button>
-          </div>
+          <label>
+            <span>Contact Email</span>
+            <input v-model="formData.contactEmail" type="email" />
+          </label>
+
+          <footer class="actions">
+            <button type="button" class="btn btn--ghost" @click="$emit('close')">Cancel</button>
+            <button type="submit" class="btn btn--accent">Send Brief</button>
+          </footer>
         </form>
       </template>
 
-      <div v-else class="p-12 text-center">
-        <div class="w-16 h-16 rounded-full bg-accent/10 text-accent flex items-center justify-center mx-auto mb-6">✓</div>
-        <h2 class="text-2xl font-medium mb-3">Brief sent successfully!</h2>
-        <p class="text-muted-foreground mb-8">{{ designer.name }} will receive your collaboration brief.</p>
-        <div class="flex gap-3 max-w-sm mx-auto">
-          <button class="flex-1 px-6 py-3 border border-border rounded-lg" @click="emit('close')">Close</button>
-          <RouterLink to="/messages" class="flex-1 px-6 py-3 bg-accent text-accent-foreground rounded-lg">Go to Messages</RouterLink>
+      <section v-else class="done">
+        <h2>Brief sent successfully!</h2>
+        <p>{{ designer.name }} will receive your collaboration brief.</p>
+        <div class="actions">
+          <button class="btn btn--ghost" @click="$emit('close')">Close</button>
+          <RouterLink to="/messages" class="btn btn--accent">Go to Messages</RouterLink>
         </div>
-      </div>
+      </section>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { reactive, ref } from 'vue';
-import { apiClient } from '@/services/api';
+import { RouterLink } from 'vue-router';
+import { X as XIcon } from 'lucide-vue-next';
+import { sendBrief } from '@/composables/useApi';
 import type { Design, Designer } from '@/types/models';
 
-const props = defineProps<{
-  open: boolean;
-  design: Design;
-  designer: Designer;
-}>();
-
-const emit = defineEmits<{ close: [] }>();
+const props = defineProps<{ design: Design; designer: Designer; isOpen: boolean }>();
+defineEmits<{ close: [] }>();
 
 const submitted = ref(false);
 const deliverableTypes = ['Design proposal', 'Uniform', 'Lookbook', 'Collaboration capsule', 'Sample making'];
-const form = reactive({
+const formData = reactive({
   deliverableType: '',
   timeline: '',
   timelineUndecided: false,
@@ -100,24 +95,147 @@ const form = reactive({
   contactEmail: 'contact@company.com'
 });
 
-async function submit() {
-  if (!form.deliverableType || !form.referenceLink || (!form.timelineUndecided && !form.timeline)) {
-    alert('Required fields are missing.');
+async function handleSubmit() {
+  if (!formData.deliverableType || !formData.referenceLink) {
+    alert('Please fill in all required fields');
+    return;
+  }
+  if (!formData.timelineUndecided && !formData.timeline) {
+    alert('Please specify timeline or check "Undecided"');
     return;
   }
 
-  await apiClient.sendBrief({
-    designId: props.design.id,
-    designerId: props.designer.id,
-    deliverableType: form.deliverableType,
-    timeline: form.timeline,
-    timelineUndecided: form.timelineUndecided,
-    referenceLink: form.referenceLink,
-    description: form.description,
-    companyOneLiner: form.companyOneLiner,
-    contactEmail: form.contactEmail
-  });
-
+  await sendBrief({ ...formData, designId: props.design.id, designerId: props.designer.id });
   submitted.value = true;
 }
 </script>
+
+<style scoped>
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(10, 10, 10, 0.45);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+
+.modal {
+  width: min(780px, 100%);
+  max-height: 90vh;
+  overflow: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.modal__header,
+.target,
+.form,
+.done {
+  padding: 18px;
+}
+
+.modal__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ghost {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  width: 34px;
+  height: 34px;
+}
+
+.target {
+  display: flex;
+  gap: 12px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-soft);
+}
+
+.target img {
+  width: 60px;
+  height: 76px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.form {
+  display: grid;
+  gap: 12px;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+}
+
+label span {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 9px 10px;
+  background: var(--color-surface);
+}
+
+.check-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.check-line input {
+  width: auto;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.btn {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  padding: 9px 13px;
+}
+
+.btn--ghost {
+  background: var(--color-surface);
+}
+
+.btn--accent {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.done {
+  display: grid;
+  gap: 10px;
+}
+
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+p {
+  color: var(--color-text-muted);
+}
+</style>

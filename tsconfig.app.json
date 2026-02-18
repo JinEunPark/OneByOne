@@ -16,7 +16,8 @@
     "types": ["vite/client"],
     "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["src/*"],
+      "lucide-vue-next": ["src/lib/lucide-vue-next.ts"]
     }
   },
   "include": ["env.d.ts", "src/**/*", "src/**/*.vue"],

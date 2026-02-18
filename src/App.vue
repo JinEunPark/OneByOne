@@ -1,14 +1,15 @@
 <template>
-  <router-view />
+  <component :is="layoutComponent">
+    <RouterView />
+  </component>
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue';
-import { useSession } from '@/composables/useSession';
+import { computed } from 'vue';
+import { RouterView, useRoute } from 'vue-router';
+import DefaultLayout from '@/layouts/DefaultLayout.vue';
+import PlainLayout from '@/layouts/PlainLayout.vue';
 
-const { hydrateSession } = useSession();
-
-onMounted(() => {
-  void hydrateSession();
-});
+const route = useRoute();
+const layoutComponent = computed(() => (route.meta.layout === 'plain' ? PlainLayout : DefaultLayout));
 </script>

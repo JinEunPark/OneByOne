@@ -1,2 +1,1 @@
-@import 'tailwindcss' source(none);
-@source '../**/*.{vue,js,ts,jsx,tsx}';
+/* Tailwind removed: styling is component-scoped CSS. */

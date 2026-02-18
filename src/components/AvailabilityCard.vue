@@ -1,88 +1,50 @@
 <template>
-  <div class="bg-card border border-border rounded-xl p-6">
-    <div class="flex items-center justify-between mb-6">
-      <h3 class="text-lg font-medium">Collaboration Availability</h3>
-      <label v-if="editable" class="flex items-center gap-2 cursor-pointer">
-        <span class="text-sm text-muted-foreground">{{ localDesigner.availabilityStatus ? 'ON' : 'OFF' }}</span>
-        <button
-          class="relative w-11 h-6 rounded-full transition-colors"
-          :class="localDesigner.availabilityStatus ? 'bg-accent' : 'bg-muted'"
-          @click="toggleAvailability"
-        >
-          <span class="absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-transform" :class="localDesigner.availabilityStatus ? 'translate-x-5' : ''" />
+  <section class="availability">
+    <header class="availability__header">
+      <h3>Collaboration Availability</h3>
+      <label v-if="editable" class="switch">
+        <span>{{ localDesigner.availabilityStatus ? 'ON' : 'OFF' }}</span>
+        <button type="button" :class="localDesigner.availabilityStatus ? 'on' : 'off'" @click="toggleAvailability">
+          <i />
         </button>
       </label>
-      <span v-else class="text-sm font-medium" :class="localDesigner.availabilityStatus ? 'text-accent' : 'text-muted-foreground'">
-        {{ localDesigner.availabilityStatus ? 'Open' : 'Closed' }}
-      </span>
+      <strong v-else :class="localDesigner.availabilityStatus ? 'open' : 'closed'">{{ localDesigner.availabilityStatus ? 'Open' : 'Closed' }}</strong>
+    </header>
+
+    <div class="group">
+      <h4>Capabilities</h4>
+      <label v-for="capability in capabilities" :key="capability" class="line">
+        <input type="checkbox" :checked="localDesigner.capabilities.includes(capability)" :disabled="!editable" @change="toggleCapability(capability)" />
+        <span>{{ capability }}</span>
+      </label>
     </div>
 
-    <div class="mb-6">
-      <h4 class="text-sm font-medium text-foreground mb-3">Capabilities</h4>
-      <div class="space-y-2">
-        <label v-for="capability in capabilities" :key="capability" class="flex items-start gap-3" :class="editable ? 'cursor-pointer' : ''">
-          <button
-            class="w-5 h-5 rounded border flex items-center justify-center flex-shrink-0 mt-0.5"
-            :class="localDesigner.capabilities.includes(capability) ? 'bg-foreground border-foreground text-card' : 'border-border bg-card'"
-            @click="toggleCapability(capability)"
-          >
-            {{ localDesigner.capabilities.includes(capability) ? '✓' : '' }}
-          </button>
-          <span class="text-sm text-foreground">{{ capability }}</span>
-        </label>
-      </div>
-    </div>
-
-    <div class="mb-6">
-      <h4 class="text-sm font-medium text-foreground mb-3">Preferred collaboration types</h4>
-      <div class="flex flex-wrap gap-2">
-        <button
-          v-for="type in collaborationTypes"
-          :key="type"
-          class="px-3 py-1.5 text-sm rounded-full border transition-colors"
-          :class="localDesigner.preferredTypes.includes(type) ? 'bg-foreground text-card border-foreground' : 'bg-card text-foreground border-border'"
-          :disabled="!editable"
-          @click="toggleType(type)"
-        >
+    <div class="group">
+      <h4>Preferred collaboration types</h4>
+      <div class="chips">
+        <button v-for="type in collaborationTypes" :key="type" type="button" :class="localDesigner.preferredTypes.includes(type) ? 'chip chip--active' : 'chip'" :disabled="!editable" @click="toggleType(type)">
           {{ type }}
         </button>
       </div>
     </div>
 
-    <div>
-      <h4 class="text-sm font-medium text-foreground mb-2">Lead time</h4>
-      <input
-        v-if="editable"
-        v-model="localDesigner.leadTime"
-        type="text"
-        placeholder="협의 가능 / 3주 이상 권장"
-        class="w-full px-3 py-2 border border-border rounded-lg bg-input-background"
-        @change="emitUpdate"
-      />
-      <p v-else class="text-sm text-foreground/80">{{ localDesigner.leadTime || '협의 가능' }}</p>
+    <div class="group">
+      <h4>Lead time</h4>
+      <input v-if="editable" v-model="localDesigner.leadTime" class="text-input" @change="emitUpdate" />
+      <p v-else>{{ localDesigner.leadTime || '협의 가능' }}</p>
     </div>
-  </div>
+  </section>
 </template>
 
 <script setup lang="ts">
 import { reactive, watch } from 'vue';
 import type { Designer } from '@/types/models';
 
-const props = withDefaults(
-  defineProps<{
-    designer: Designer;
-    editable?: boolean;
-  }>(),
-  { editable: false }
-);
-
-const emit = defineEmits<{
-  update: [value: Partial<Designer>];
-}>();
+const props = withDefaults(defineProps<{ designer: Designer; editable?: boolean }>(), { editable: false });
+const emit = defineEmits<{ update: [value: Partial<Designer>] }>();
 
 const capabilities = ['Design concept / sketches', 'Pattern / tech pack', 'Sample making'];
 const collaborationTypes = ['Uniform', 'Lookbook', 'Collaboration capsule', 'Goods'];
-
 const localDesigner = reactive<Designer>({ ...props.designer });
 
 watch(
@@ -119,3 +81,120 @@ function toggleType(type: string) {
   emitUpdate();
 }
 </script>
+
+<style scoped>
+.availability {
+  --card-bg: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  padding: 18px;
+  display: grid;
+  gap: 16px;
+}
+
+.availability__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+h3,
+h4 {
+  margin: 0;
+}
+
+.group {
+  display: grid;
+  gap: 8px;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.switch {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.switch button {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border: 0;
+  border-radius: 999px;
+}
+
+.switch i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s ease;
+}
+
+.switch .on {
+  background: var(--color-accent);
+}
+
+.switch .on i {
+  transform: translateX(20px);
+}
+
+.switch .off {
+  background: #9ca3af;
+}
+
+.open {
+  color: var(--color-accent);
+}
+
+.closed {
+  color: var(--color-text-muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.chip--active {
+  background: var(--color-text);
+  color: #fff;
+  border-color: var(--color-text);
+}
+
+.text-input {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  background: var(--color-surface);
+}
+
+p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+</style>

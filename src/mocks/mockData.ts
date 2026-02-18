@@ -262,3 +262,67 @@ export const seedMessages: Message[] = [
 ];
 
 export const seedBriefs: Brief[] = [];
+
+export const mockDesigners = seedDesigners;
+export const mockCompanies = seedCompanies;
+export const mockDesigns = seedDesigns;
+export const mockThreads = seedThreads;
+export const mockMessages = seedMessages;
+
+export function getUserById(id: string): Designer | Company | undefined {
+  return [...mockDesigners, ...mockCompanies].find((u) => u.id === id);
+}
+
+export function getDesignerById(id: string): Designer | undefined {
+  return mockDesigners.find((d) => d.id === id);
+}
+
+export function getDesignsByDesigner(designerId: string): Design[] {
+  return mockDesigns.filter((d) => d.designerId === designerId && d.isPublic);
+}
+
+export function getDesigns(filters?: {
+  category?: string;
+  styleTag?: string;
+  outputPurpose?: string;
+  search?: string;
+  designerId?: string;
+  openOnly?: boolean;
+}): Design[] {
+  let designs = mockDesigns.filter((d) => d.isPublic);
+
+  if (filters?.designerId) designs = designs.filter((d) => d.designerId === filters.designerId);
+  if (filters?.category && filters.category !== 'all') designs = designs.filter((d) => d.category === filters.category);
+  if (filters?.styleTag && filters.styleTag !== 'all') {
+    const styleTag = filters.styleTag;
+    designs = designs.filter((d) => d.styleTags.includes(styleTag));
+  }
+  if (filters?.outputPurpose && filters.outputPurpose !== 'all') {
+    const outputPurpose = filters.outputPurpose;
+    designs = designs.filter((d) => d.outputPurpose.includes(outputPurpose));
+  }
+  if (filters?.search) {
+    const search = filters.search.toLowerCase();
+    designs = designs.filter((d) => d.title.toLowerCase().includes(search));
+  }
+  if (filters?.openOnly) {
+    const openDesignerIds = mockDesigners.filter((d) => d.availabilityStatus).map((d) => d.id);
+    designs = designs.filter((d) => openDesignerIds.includes(d.designerId));
+  }
+  return designs;
+}
+
+export function getDesignById(id: string): Design | undefined {
+  return mockDesigns.find((d) => d.id === id);
+}
+
+export function getThreads(userId?: string): Thread[] {
+  if (!userId) return mockThreads;
+  return mockThreads.filter((t) => t.designerId === userId || t.companyId === userId);
+}
+
+export function getMessagesByThread(threadId: string): Message[] {
+  return mockMessages
+    .filter((m) => m.threadId === threadId)
+    .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+}

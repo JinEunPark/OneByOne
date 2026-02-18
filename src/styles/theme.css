@@ -1,56 +1,70 @@
 :root {
-  --font-size: 16px;
-  --background: #fafafa;
-  --foreground: #0a0a0a;
-  --card: #ffffff;
-  --card-foreground: #0a0a0a;
-  --primary: #2c6b6a;
-  --primary-foreground: #ffffff;
-  --secondary: #f5f5f5;
-  --secondary-foreground: #0a0a0a;
-  --muted: #e8e8e8;
-  --muted-foreground: #717171;
-  --accent: #2c6b6a;
-  --accent-foreground: #ffffff;
-  --destructive: #dc2626;
-  --destructive-foreground: #ffffff;
-  --border: #e0e0e0;
-  --input-background: #ffffff;
-  --ring: #2c6b6a;
-  --radius: 0.75rem;
+  --font-family-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --color-bg: #fafafa;
+  --color-surface: #ffffff;
+  --color-surface-soft: #f5f5f5;
+  --color-border: #e4e4e7;
+  --color-text: #111827;
+  --color-text-muted: #6b7280;
+  --color-accent: #2c6b6a;
+  --color-accent-contrast: #ffffff;
+  --color-danger: #dc2626;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --container: 1180px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input-background: var(--input-background);
-  --color-ring: var(--ring);
-  --radius-lg: var(--radius);
+* {
+  box-sizing: border-box;
 }
 
-@layer base {
-  * {
-    @apply border-border;
-  }
+html,
+body,
+#app {
+  margin: 0;
+  min-height: 100%;
+}
 
-  html {
-    font-size: var(--font-size);
-  }
+body {
+  font-family: var(--font-family-base);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
 
-  body {
-    @apply bg-background text-foreground;
-  }
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:where(a, button, .btn) {
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+:where(a, button, .btn):hover {
+  transform: translateY(-1px) scale(1.015);
+}
+
+:where(a, button, .btn):active {
+  transform: translateY(0) scale(0.985);
+}
+
+:where(button:disabled, .btn:disabled) {
+  transform: none !important;
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
